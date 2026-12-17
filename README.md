@@ -11,7 +11,7 @@ Docker-sandboxed AI coding agent CLI with Ralph loop support.
 
 ## Scope
 
-agentbox is a sandbox runtime: it runs a coding agent in a container and runs the Ralph loop over a `prd.json`. It does not choose work, review it, open or merge pull requests, or talk to GitHub; an orchestrator outside the container does that. See [docs/scope.md](docs/scope.md) for what agentbox does and does not do, and [#30](https://github.com/swamp-dev/agentbox/issues/30) for the roadmap.
+agentbox is a sandbox runtime: it runs a coding agent in a container and runs the Ralph loop over a `prd.json`. It does not choose work, review it, open or merge pull requests, or talk to GitHub; an orchestrator outside the container does that. See [docs/scope.md](docs/scope.md) for what agentbox does and does not do.
 
 > **Status:** unattended overnight runs are not reliable yet. The fixes are tracked in the M1 milestone of [#30](https://github.com/swamp-dev/agentbox/issues/30).
 

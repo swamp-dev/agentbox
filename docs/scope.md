@@ -21,10 +21,6 @@ the `/orchestrate` skill in [swamp-dev/dotfiles](https://github.com/swamp-dev/do
 | Report run status to a caller | `agentbox status`, `agentbox wait`, the MCP server |
 | Provide base images per language | `images/` |
 
-Planned under the M1 milestone (see #30): hardened container defaults, a
-root setup phase, cache volumes, per-iteration timeouts, retries, token auth
-and cost limits.
-
 ## What agentbox does not do
 
 | Job | Who does it instead |
@@ -35,7 +31,7 @@ and cost limits.
 | Code review | Host-side reviewers (`code-reviewer`, recorded by `review-record`) |
 | QA evidence that a merge relies on | Host-side `qa-run` on the exact commit |
 | Open, merge or close pull requests and issues | The orchestrator and the user (`/finish-ticket`, `ship-guard`) |
-| Talk to GitHub | The orchestrator; agentbox reads local files only |
+| Talk to GitHub | The orchestrator. `run` and the Ralph loop read local files only; the deprecated supervisor still runs `git push`, `gh pr create` and `gh issue create` until #25 removes it |
 | Deploy, restart services, touch the host outside the project | The user |
 
 The checks a merge relies on run on the host, outside the container, so the
@@ -76,7 +72,7 @@ don't exist yet.
 - **Input:** a project directory (or worktree), `agentbox.yaml`, and for
   Ralph runs a `prd.json` ([PRD guide](prd-guide.md)).
 - **Output:** git commits on the checked-out branch, `prd.json` task
-  statuses, and `progress.txt`. agentbox never pushes.
+  statuses, and `progress.txt`. `run` and the Ralph loop never push.
 - **Status:** `agentbox status --json` today; a versioned schema with
   per-task attempts and blocked questions is *planned* in #27.
 - **Questions:** *planned* in #27. The agent writes `QUESTION: <text>`, the

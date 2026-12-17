@@ -17,7 +17,7 @@ Agentbox provides defense-in-depth isolation for running AI coding agents:
 
 | Resource | Protection |
 |----------|------------|
-| Filesystem | Only `/workspace` (your project) accessible |
+| Filesystem | `/workspace` (your project), plus `~/.ssh` and `~/.gitconfig` read-only (see Host Exposure) |
 | Network | Disabled by default; `--allow-network` uses egress-restricted mode |
 | Processes | Separate PID namespace |
 | User | The container starts as root, runs `chown -R agent:agent /workspace`, then runs the agent as the non-root `agent` user (UID 1000). Running as the host UID instead is [#20](https://github.com/swamp-dev/agentbox/issues/20). |
