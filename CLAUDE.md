@@ -2,6 +2,8 @@
 
 Docker-sandboxed AI coding agent CLI written in Go. This file defines how we work on this project.
 
+**Scope:** agentbox is a sandbox runtime. It does not choose work, review, merge or talk to GitHub; an orchestrator (orch, in swamp-dev/dotfiles) does. Read [`docs/scope.md`](docs/scope.md) before adding a feature, and don't add one that belongs to the orchestrator. Roadmap: #30.
+
 ## Quick Reference
 
 ```bash
@@ -144,6 +146,8 @@ if err != nil {
 ## Architecture Notes
 
 ### Ralph vs Supervisor
+
+The supervisor layer is deprecated and will be removed in #25. Don't extend it; fix bugs only if they block a user.
 
 - **Ralph** (`internal/ralph/`): Single-loop execution engine. Iterates over PRD tasks, runs agent in container, checks quality, commits, updates PRD.
 - **Supervisor** (`internal/supervisor/`): Multi-sprint orchestrator built on top of Ralph. Adds worktrees, budgets, retrospectives, adaptive control, review gates, and PR creation.

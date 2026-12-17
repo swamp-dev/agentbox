@@ -114,7 +114,8 @@ Cleanup runs in the same session as the merge.
 | Per-PR checklist (canonical) | `~/.dotfiles/.claude/rules/local-ci-and-admin-merge.md` |
 | Default merge authority across projects | `~/.dotfiles/.claude/rules/collaboration.md` |
 | Generic 9-step end-to-end process | `~/.dotfiles/.claude/rules/end-to-end-process.md` |
-| TDD patterns, bug-fix process | `~/.dotfiles/.claude/rules/development-workflow.md` |
+| TDD patterns, bug-fix process | `~/.dotfiles/.claude/rules/end-to-end-process.md` § Step 3, `~/.dotfiles/.claude/rules/testing.md` |
+| What agentbox does and does not do | [`scope.md`](scope.md) |
 | This project's stack, naming, test commands | [`../CLAUDE.md`](../CLAUDE.md) |
 | CI jobs and coverage threshold | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) |
 | Contributing guide (Make targets, agent interface) | [`../CONTRIBUTING.md`](../CONTRIBUTING.md) |

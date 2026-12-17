@@ -20,16 +20,17 @@ Agentbox provides defense-in-depth isolation for running AI coding agents:
 | Filesystem | Only `/workspace` (your project) accessible |
 | Network | Disabled by default; `--allow-network` uses egress-restricted mode |
 | Processes | Separate PID namespace |
-| User | Runs as non-root `agent` user (UID 1000) |
+| User | The container starts as root, runs `chown -R agent:agent /workspace`, then runs the agent as the non-root `agent` user (UID 1000). Running as the host UID instead is [#20](https://github.com/swamp-dev/agentbox/issues/20). |
 | Docker | No access to host docker.sock |
 
 ### Host Exposure
 
-The following are exposed to containers (read-only):
+The following are exposed to every container today:
 
-- **SSH keys** (`~/.ssh`): For git operations requiring authentication
-- **Git config** (`~/.gitconfig`): For commit author information
-- **API keys**: Passed via environment variables
+- **SSH keys** (`~/.ssh`, read-only): mounted unconditionally. The agent runs with all tool permissions, so it can read your private keys, and with `bridge` or `host` networking it could send them out. Removing this mount is [#20](https://github.com/swamp-dev/agentbox/issues/20).
+- **Git config** (`~/.gitconfig`, read-only): mounted unconditionally; also removed by [#20](https://github.com/swamp-dev/agentbox/issues/20).
+- **API keys**: passed via environment variables.
+- **Claude subscription credentials** (`claude-cli`): `~/.claude/.credentials.json` is copied into the container. Replacing it with a scoped `CLAUDE_CODE_OAUTH_TOKEN` is [#15](https://github.com/swamp-dev/agentbox/issues/15).
 
 ### What Agents Can Do
 
@@ -40,6 +41,8 @@ Within the mounted project directory, agents can:
 - Make commits to git (if auto-commit enabled)
 
 ### Quality Check Commands
+
+**Quality checks run on the host, not in the container** ([#14](https://github.com/swamp-dev/agentbox/issues/14)). A check such as `npm test`, `make` or `pytest` runs scripts and tests the agent can edit, with your user's permissions and full access to your home directory. The allowlist below does not prevent this: it only checks the first word of the command. Until #14 is fixed, use agentbox only on trusted projects and review what the agent changed before running checks yourself.
 
 Quality check commands in `agentbox.yaml` are validated against an allowlist. Only the base command name (first word) is checked. The following commands are allowed:
 
@@ -58,7 +61,7 @@ See [docs/troubleshooting.md](docs/troubleshooting.md#quality-check-allowlist) f
 
 ### Not Protected Against
 
-1. **Malicious project code**: If your project contains malicious code that runs during tests/builds, it will execute
+1. **Malicious project code**: If your project contains malicious code that runs during tests/builds, it will execute — on the host, for quality checks (see above)
 2. **Resource exhaustion**: Set memory/CPU limits in config to prevent runaway processes
 3. **Expensive API calls**: Agents may make many API calls; monitor your usage
 4. **Data in project directory**: Agents can read/modify all project files

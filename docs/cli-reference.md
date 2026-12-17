@@ -196,6 +196,8 @@ agentbox status -p /path/to/project --prd custom-prd.json
 
 ## `agentbox dashboard`
 
+> **Deprecated:** part of the supervisor layer, removed in [#25](https://github.com/swamp-dev/agentbox/issues/25). See [scope.md](scope.md).
+
 Show sprint progress and metrics with optional live-refresh mode.
 
 ```
