@@ -7,7 +7,13 @@ Docker-sandboxed AI coding agent CLI with Ralph loop support.
 - **Isolated Execution**: Run AI coding agents (Claude Code, Amp, Aider) in Docker containers
 - **Ralph Pattern**: Iterative task completion with persistent state across iterations
 - **Multi-Agent Support**: Plugin architecture for different AI agents
-- **Security First**: Network isolation by default, controlled API access
+- **Egress control**: No network by default; `restricted` mode allows only listed endpoints
+
+## Scope
+
+agentbox is a sandbox runtime: it runs a coding agent in a container and runs the Ralph loop over a `prd.json`. It does not choose work, review it, open or merge pull requests, or talk to GitHub; an orchestrator outside the container does that. See [docs/scope.md](docs/scope.md) for what agentbox does and does not do.
+
+> **Status:** unattended overnight runs are not reliable yet. The fixes are tracked in the M1 milestone of [#30](https://github.com/swamp-dev/agentbox/issues/30).
 
 ## Prerequisites
 
@@ -45,7 +51,6 @@ agentbox ralph --agent claude-cli --max-iterations 10 --prd prd.json
 # Check progress
 agentbox status
 agentbox status --tasks          # show individual task list
-agentbox dashboard --watch       # live-refresh TUI
 ```
 
 ### MCP Integration (Claude Code)
@@ -64,13 +69,13 @@ Then Claude Code can call `agentbox_ralph_start`, `agentbox_run`, etc. Use the r
 |---------|-------------|
 | `run` | Single agent session in container |
 | `ralph` | Run Ralph loop until PRD complete |
-| `sprint` | Run autonomous multi-sprint development |
+| `sprint` | Deprecated ([#25](https://github.com/swamp-dev/agentbox/issues/25)): multi-sprint supervisor |
 | `init` | Initialize project with templates |
 | `status` | Show Ralph loop progress (`--tasks` for task list) |
-| `dashboard` | Show sprint progress and metrics (`--watch` for live TUI) |
+| `dashboard` | Deprecated ([#25](https://github.com/swamp-dev/agentbox/issues/25)): sprint progress and metrics |
 | `wait` | Block until async session completes (for automation) |
-| `journal` | View dev diary entries |
-| `retro` | View sprint retrospective reports |
+| `journal` | Deprecated ([#25](https://github.com/swamp-dev/agentbox/issues/25)): dev diary entries |
+| `retro` | Deprecated ([#25](https://github.com/swamp-dev/agentbox/issues/25)): sprint retrospectives |
 | `images` | Manage base Docker images |
 | `mcp` | Start MCP server for Claude Code integration |
 | `version` | Print version information |
@@ -149,16 +154,13 @@ make docker-build
 
 ## Security
 
-**Isolated by default:**
-- Filesystem: Only mounted `/workspace` accessible
-- Network: No outbound (opt-in with `--allow-network`)
-- Processes: Container PID namespace
-- Docker: No access to host docker.sock
+The container is the security boundary: agents run with all tool permissions inside it (`claude --dangerously-skip-permissions`). What it isolates today:
 
-**Shared (read-only):**
-- SSH keys (~/.ssh)
-- Git config (~/.gitconfig)
-- API keys (via environment)
+- **Filesystem:** the project is mounted at `/workspace`. The host's `~/.ssh` and `~/.gitconfig` are also mounted read-only into every container; removing them is [#20](https://github.com/swamp-dev/agentbox/issues/20).
+- **Network:** `none` by default. `claude-cli` switches to `restricted`, which allows only the agent's API endpoint through an egress proxy. `bridge` and `host` give full access.
+- **Docker:** no access to the host's `docker.sock`.
+
+Known gap: quality checks from `agentbox.yaml` run **on the host**, not in the container, so they execute project code the agent wrote with your user's permissions ([#14](https://github.com/swamp-dev/agentbox/issues/14)). Only run agentbox on trusted projects until it is fixed. Details: [SECURITY.md](SECURITY.md).
 
 ## Environment Variables
 
@@ -187,6 +189,7 @@ make lint
 
 ## Documentation
 
+- [Scope](docs/scope.md) — What agentbox does and does not do; integration contract
 - [CLI Reference](docs/cli-reference.md) — Complete flag reference for all commands
 - [PRD Guide](docs/prd-guide.md) — PRD schema and guide for writing effective task definitions
 - [Troubleshooting](docs/troubleshooting.md) — Solutions for common issues

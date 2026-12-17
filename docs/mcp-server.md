@@ -71,6 +71,8 @@ Start a Ralph loop for a PRD. Returns a session ID immediately (async).
 
 ### `agentbox_sprint_start`
 
+> **Deprecated:** part of the supervisor layer, removed in [#25](https://github.com/swamp-dev/agentbox/issues/25). See [scope.md](scope.md).
+
 Start an autonomous sprint. Returns a session ID immediately (async).
 
 | Parameter | Type | Required | Description |
@@ -95,6 +97,8 @@ Check session/task progress.
 
 ### `agentbox_journal`
 
+> **Deprecated:** part of the supervisor layer, removed in [#25](https://github.com/swamp-dev/agentbox/issues/25). See [scope.md](scope.md).
+
 Read dev diary entries for a session.
 
 | Parameter | Type | Required | Description |
@@ -113,6 +117,8 @@ List tasks from a PRD with status.
 | `project_dir` | string | no | Project directory (default: .) |
 
 ### `agentbox_sprint_status`
+
+> **Deprecated:** part of the supervisor layer, removed in [#25](https://github.com/swamp-dev/agentbox/issues/25). See [scope.md](scope.md).
 
 Monitor an active sprint.
 
